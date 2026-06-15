@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+
+{% load static %}
+
+<head>
+    <title>Social Media Feed</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+{% if user.is_authenticated %}
+    Welcome, {{ user.username }} |
+    <a href="/logout/">Logout</a>
+{% else %}
+    <a href="/login/">Login</a> |
+    <a href="/register/">Register</a>
+{% endif %}
+
+<h1>My Social Media App</h1>
+
+{% if user.is_authenticated %}
+
+<form method="POST">
+
+    {% csrf_token %}
+
+    <input
+        type="text"
+        name="content"
+        placeholder="What's on your mind?"
+        required>
+
+    <button type="submit">
+        Create Post
+    </button>
+
+</form>
+
+<hr>
+
+{% endif %}
+
+{% for post in posts %}
+
+<div class="post">
+
+    <h3>{{ post.user.username }}</h3>
+
+    <p>
+        Followers: {{ post.user.followers.count }}
+    </p>
+
+    {% if request.user != post.user and user.is_authenticated %}
+        <a href="/follow/{{ post.user.id }}/">
+            Follow
+        </a>
+    {% endif %}
+
+    <p>{{ post.content }}</p>
+
+    <p>
+        ❤️ Likes: {{ post.like_set.count }}
+    </p>
+
+    {% if user.is_authenticated %}
+        <a href="/like/{{ post.id }}/">
+            Like
+        </a>
+    {% endif %}
+
+    <hr>
+
+    <small>{{ post.created_at }}</small>
+
+    <h4>Comments</h4>
+
+    {% for comment in post.comment_set.all %}
+
+        <p>
+            <b>{{ comment.user.username }}</b> :
+            {{ comment.comment_text }}
+        </p>
+
+    {% empty %}
+
+        <p>No comments yet.</p>
+
+    {% endfor %}
+
+    {% if user.is_authenticated %}
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <input
+            type="hidden"
+            name="post_id"
+            value="{{ post.id }}">
+
+        <input
+            type="text"
+            name="comment_text"
+            placeholder="Write a comment">
+
+        <button type="submit">
+            Comment
+        </button>
+
+    </form>
+
+    {% endif %}
+
+</div>
+
+{% endfor %}
+
+</body>
+</html>
